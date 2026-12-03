@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Récapitulatif des heures</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#14161a;background:#f4f5f7}
+#lock{max-width:360px;margin:12vh auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+#lock h1{font-size:18px;margin:0 0 14px}#lock input[type=password]{width:100%;font-size:16px;padding:10px;border:1px solid #c8ccd2;border-radius:8px}
+#lock button{margin-top:12px;width:100%;font-size:15px;padding:10px;border:0;border-radius:8px;background:#3b6e9d;color:#fff;cursor:pointer}
+#lock label{display:block;margin-top:10px;color:#5b6268;font-size:12px}#err{color:#c5221f;margin-top:10px;min-height:1em}
+#app{display:none}#top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dfe2e6;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#top .t{font-weight:700;font-size:15px}#top .at{color:#5b6268;font-size:12px}#tabs{display:flex;gap:6px;margin-left:auto}
+#tabs button{border:1px solid #c8ccd2;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12px}#tabs button.on{background:#14161a;color:#fff;border-color:#14161a}
+#wrap{overflow:auto;padding:10px 14px 200px}table{border-collapse:collapse;background:#fff;table-layout:fixed}
+td{height:19px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Arial,sans-serif;font-size:13px;border:1px solid transparent;vertical-align:bottom}
+td.f{cursor:pointer}td.f:hover{outline:2px solid #9ab8d8;outline-offset:-2px}td.sel{outline:2px solid #14161a!important;outline-offset:-2px}
+td.hl{box-shadow:inset 0 0 0 2px var(--h)}td.hl::after{content:""}
+#pan{position:fixed;left:12px;right:12px;bottom:12px;max-width:760px;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.22);padding:14px 16px;display:none;z-index:9;max-height:45vh;overflow:auto}
+#pan .x{position:absolute;right:10px;top:6px;border:0;background:none;font-size:20px;cursor:pointer;color:#5b6268}
+#pan .lb{font-weight:700;font-size:14px;margin-bottom:6px;padding-right:24px}#pan .fx{font-family:Menlo,Consolas,monospace;font-size:13px;background:#f4f5f7;border-radius:6px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+#pan .v{font-size:15px;font-weight:700}#pan ul{margin:6px 0 0;padding-left:18px}#pan li{margin:2px 0}#pan .rf{font-weight:700;border-radius:4px;padding:0 3px;color:#fff}
+#hint{color:#5b6268;font-size:12px;padding:6px 14px 0}
+</style></head><body>
+<div id="lock"><h1>Récapitulatif des heures</h1><form id="fm"><input type="password" id="pw" placeholder="Mot de passe" autocomplete="current-password" autofocus><label><input type="checkbox" id="rem" checked> Se souvenir sur cet appareil</label><button type="submit">Ouvrir</button></form><div id="err"></div></div>
+<div id="app"><div id="top"><span class="t" id="tt"></span><span class="at" id="at"></span><div id="tabs"></div></div><div id="hint">Clique sur un total pour voir comment il est calculé : les cases prises en compte sont entourées en couleur.</div><div id="wrap"></div></div>
+<div id="pan"><button class="x" id="px" aria-label="Fermer">×</button><div id="pc"></div></div>
+<script>
+(()=>{"use strict";
+const ENC={"s":"b/eRw6sNUMSWfP/86SSXgw==","i":"KFpMmfox+DdgO7bl","n":210000,"c":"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"};
+const KEY="recap:"+location.pathname;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(pw){const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(ENC.s),iterations:ENC.n,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const p=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.i)},k,b64(ENC.c));return JSON.parse(new TextDecoder().decode(p))}
+const $=id=>document.getElementById(id);
+async function tryOpen(pw,quiet){try{const D=await dec(pw);if($("rem").checked)try{localStorage.setItem(KEY,pw)}catch(e){}show(D)}catch(e){try{localStorage.removeItem(KEY)}catch(x){}if(!quiet)$("err").textContent="Mot de passe incorrect."}}
+$("fm").onsubmit=e=>{e.preventDefault();$("err").textContent="Ouverture…";tryOpen($("pw").value)};
+try{const p=localStorage.getItem(KEY);if(p)tryOpen(p,true)}catch(e){}
+if(!window.crypto||!crypto.subtle)$("err").textContent="Navigateur trop ancien : ouvre ce lien avec Safari, Chrome, Edge ou Firefox à jour.";
+
+/* ---------- modèle ---------- */
+let D,SH,cur=0;const COLS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const cn=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n};const cl=n=>{let s="";while(n){const m=(n-1)%26;s=COLS[m]+s;n=(n-m-1)/26}return s};
+function show(d){D=d;SH=d.sheets.map(([name,x])=>{const m=new Map();for(const[r,cs]of x.rows)for(const[c,v,s]of cs)m.set(r+","+c,{v,s});return{name,cells:m,x}});
+  $("lock").style.display="none";$("app").style.display="block";$("tt").textContent=d.titre||"Récapitulatif";$("at").textContent=d.at?"Mis à jour le "+d.at:"";document.title=d.titre||document.title;
+  $("tabs").innerHTML=SH.map((s,i)=>`<button data-t="${i}">${esc(s.name)}</button>`).join("");$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.t;draw()}};draw();
+  const p=d.sheets[0][1].pane;if(p&&p.top>12)setTimeout(()=>{const td=document.querySelector(`[data-r="${p.top}"]`);if(td)td.scrollIntoView({block:"center"})},50)}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nb=(x,d)=>x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const gen=x=>typeof x!=="number"?String(x):(Math.round(x*100)/100).toLocaleString("fr-FR",{maximumFractionDigits:2});
+function fmt(v,nf){if(v==null||v==="")return"";if(typeof v==="string")return v;if(typeof v==="boolean")return v?"VRAI":"FAUX";if(v&&v.d)return v.d.split("-").reverse().join("/");
+  if(typeof v!=="number")return String(v);nf=nf||"";if(nf.includes("€"))return nb(v,2)+" €";if(nf.includes(" h"))return gen(v)+" h";if(nf.startsWith("dd/"))return dfs(v);return gen(v)}
+const dfs=n=>{const d=new Date(Date.UTC(1899,11,30)+n*864e5);return String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0")+"/"+d.getUTCFullYear()};
+const sty=i=>D.styles[i]||{};
+
+/* ---------- formules ---------- */
+function tok(f){const T=[];let i=0;const re=/\s+|("(?:[^"]|"")*")|('(?:[^']|'')+'!|[A-Za-z_][A-Za-z0-9_ ]*!)?(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?|(\d+(?:\.\d+)?)|([A-Z][A-Z0-9.]*)\(|(<>|<=|>=|[-+*/^&=<>(),])/y;
+  while(i<f.length){re.lastIndex=i;const m=re.exec(f);if(!m||m.index!==i)throw new Error("formule");i=re.lastIndex;
+    if(m[1])T.push({t:"s",v:m[1].slice(1,-1).replace(/""/g,'"')});else if(m[3]){let sh=m[2]?m[2].slice(0,-1).replace(/^'|'$/g,"").replace(/''/g,"'"):null;T.push({t:"r",sh,a:m[3],b:m[4]||null,raw:m[0]})}
+    else if(m[5])T.push({t:"n",v:+m[5]});else if(m[6])T.push({t:"f",v:m[6]});else if(m[7])T.push({t:"o",v:m[7]})}return T}
+const pr=a=>{const m=/^\$?([A-Z]+)\$?(\d+)$/.exec(a);return[+m[2],cn(m[1])]};
+function shIdx(name,ctx){if(name==null)return ctx;const i=SH.findIndex(s=>s.name===name);return i<0?ctx:i}
+const memo=new Map();
+function val(si,r,c){const k=si+":"+r+","+c;if(memo.has(k))return memo.get(k);memo.set(k,0);const x=SH[si].cells.get(r+","+c);let v=x?x.v:null;
+  if(v&&typeof v==="object"&&v.f!=null){try{v=evalF(v.f,si).v}catch(e){v="#ERREUR"}}else if(v&&v.rich)v=v.rich.map(p=>p[0]).join("");memo.set(k,v);return v}
+function evalF(f,si){const T=tok(f),refs=[];let p=0;const pk=()=>T[p],nx=()=>T[p++];
+  const num=v=>v==null||v===""?0:typeof v==="number"?v:typeof v==="boolean"?+v:v&&v.d?(new Date(v.d+"T00:00Z")-Date.UTC(1899,11,30))/864e5:isNaN(+v)?0:+v;
+  function cells(t){const s=shIdx(t.sh,si),[r1,c1]=pr(t.a),[r2,c2]=t.b?pr(t.b):[r1,c1],o=[];for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)o.push([s,r,c]);return o}
+  function prim(){const t=nx();if(!t)throw 0;
+    if(t.t==="n")return t.v;if(t.t==="s")return t.v;
+    if(t.t==="r"){const cs=cells(t);refs.push({tk:t,cs});if(t.b)return{rg:cs};return val(...cs[0])}
+    if(t.t==="o"&&t.v==="("){const v=cmp();nx();return v}
+    if(t.t==="o"&&t.v==="-")return-num(un());if(t.t==="o"&&t.v==="+")return num(un());
+    if(t.t==="f"){const A=[];if(!(pk().t==="o"&&pk().v===")")){A.push(cmp());while(pk()&&pk().v===","){nx();A.push(cmp())}}nx();return fn(t.v,A)}throw 0}
+  const un=()=>prim();
+  const flat=a=>a.flatMap(x=>x&&x.rg?x.rg.map(c=>val(...c)):[x]);
+  function crit(v,c){const m=/^(<>|<=|>=|=|<|>)?(.*)$/.exec(String(c)),op=m[1]||"=",t=m[2],tn=t!==""&&!isNaN(+t);const a=tn?num(v):String(v??"");const b=tn?+t:t;
+    return op==="="?a==b:op==="<>"?a!=b:op==="<"?a<b:op===">"?a>b:op==="<="?a<=b:a>=b}
+  function fn(n,A){switch(n){case"SUM":return flat(A).reduce((s,x)=>s+(typeof x==="number"?x:0),0);
+    case"SUMIFS":{const sr=A[0].rg;let s=0;sr.forEach((c,i)=>{let ok=true;for(let j=1;j<A.length;j+=2)if(!crit(val(...A[j].rg[i]),A[j+1]))ok=false;if(ok)s+=num(val(...c))});return s}
+    case"IF":return(A[0]&&A[0]!=="0")?A[1]:(A.length>2?A[2]:false);case"ROUND":{const d=10**num(A[1]);return Math.round(num(A[0])*d)/d}
+    case"TRUNC":{const d=10**num(A[1]??0);return Math.trunc(num(A[0])*d+1e-9)/d}case"COUNTA":return flat(A).filter(x=>x!=null&&x!=="").length;
+    case"ABS":return Math.abs(num(A[0]));case"MAX":return Math.max(...flat(A).map(num));case"MIN":return Math.min(...flat(A).map(num));default:throw new Error(n)}}
+  function mul(){let v=un();while(pk()&&pk().t==="o"&&"*/".includes(pk().v)){const o=nx().v,b=un();v=o==="*"?num(v)*num(b):num(b)===0?0:num(v)/num(b)}return v}
+  function add(){let v=mul();while(pk()&&pk().t==="o"&&"+-".includes(pk().v)){const o=nx().v,b=mul();v=o==="+"?num(v)+num(b):num(v)-num(b)}return v}
+  function cmp(){let v=add();while(pk()&&pk().t==="o"&&["=","<>","<",">","<=",">="].includes(pk().v)){const o=nx().v,b=add();const x=num(v),y=num(b);v=o==="="?x===y:o==="<>"?x!==y:o==="<"?x<y:o===">"?x>y:o==="<="?x<=y:x>=y}return v}
+  const v=cmp();return{v,refs}}
+
+/* ---------- affichage ---------- */
+function draw(){memo.clear();closeP();const S0=SH[cur],x=S0.x;[...$("tabs").children].forEach((b,i)=>b.classList.toggle("on",i===cur));
+  let maxR=0,maxC=x.cols.length||1;for(const[r,cs]of x.rows){maxR=Math.max(maxR,r);for(const[c]of cs)maxC=Math.max(maxC,c)}
+  const mg=new Map(),skip=new Set();for(const m of x.merges){const[a,b]=m.split(":");const[r1,c1]=pr(a),[r2,c2]=pr(b);mg.set(r1+","+c1,c2-c1+1);for(let c=c1+1;c<=c2;c++)skip.add(r1+","+c)}
+  let h=`<table><colgroup>${Array.from({length:maxC},(_,i)=>`<col style="width:${Math.round((x.cols[i]||9)*7+8)}px">`).join("")}</colgroup>`;
+  for(let r=1;r<=maxR;r++){h+=`<tr>`;for(let c=1;c<=maxC;c++){const k=r+","+c;if(skip.has(k))continue;const e=S0.cells.get(k),o=e?sty(e.s):{},sp=mg.get(k);
+    let txt="",isF=false;if(e){const v=e.v;if(v&&v.rich)txt=v.rich.map(([t,q])=>`<span style="${css(q)}">${esc(t)}</span>`).join("");else{isF=!!(v&&typeof v==="object"&&v.f!=null);txt=esc(fmt(isF?val(cur,r,c):v,o.nf))}}
+    const bd=o.bd||"",bc="#"+(o.bc||"9AA0A6"),st=css(o)+(o.fill?`background:#${o.fill};`:"")+(o.al?`text-align:${o.al};`:typeof(e&&e.v)==="number"||isF?"text-align:right;":"")+["l","r","t","b"].map(s=>bd.includes(s)?`border-${{l:"left",r:"right",t:"top",b:"bottom"}[s]}:1px solid ${bc};`:"").join("");
+    h+=`<td${sp?` colspan="${sp}"`:""} data-r="${r}" data-c="${c}"${isF?' class="f"':""} style="${st}"${txt&&!isF?` title="${esc(txt.replace(/<[^>]+>/g,""))}"`:""}>${txt}</td>`}h+=`</tr>`}
+  $("wrap").innerHTML=h+"</table>"}
+const css=o=>(o.b?"font-weight:700;":"")+(o.i?"font-style:italic;":"")+(o.c?`color:#${o.c};`:"")+(o.sz?`font-size:${Math.round(o.sz*1.3)}px;`:"");
+const HC=["#1a73e8","#d93025","#188038","#9334e6","#e37400","#12a4af","#c2185b","#5f6368"];
+function label(si,r,c){const S0=SH[si];for(let k=c-1;k>=1;k--){const e=S0.cells.get(r+","+k);if(e&&typeof e.v==="string"&&e.v)return e.v}return cl(c)+r}
+function closeP(){$("pan").style.display="none";document.querySelectorAll("td.hl,td.sel").forEach(t=>{t.classList.remove("hl","sel");t.style.removeProperty("--h")})}
+$("px").onclick=closeP;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
+$("wrap").addEventListener("click",e=>{const td=e.target.closest("td.f");if(!td){if(!e.target.closest("#pan"))closeP();return}explain(+td.dataset.r,+td.dataset.c,td)});
+function explain(r,c,td){closeP();const e=SH[cur].cells.get(r+","+c),f=e.v.f;let res;try{res=evalF(f,cur)}catch(x){return}const o=sty(e.s);
+  td.classList.add("sel");const groups=[];
+  res.refs.forEach(({tk,cs})=>{const key=tk.raw;let g=groups.find(x=>x.key===key);if(!g){g={key,tk,cs,col:HC[groups.length%HC.length]};groups.push(g)}});
+  let fx=esc("="+f);groups.slice().sort((a,b)=>b.key.length-a.key.length).forEach(g=>{fx=fx.split(esc(g.key)).join(`\u0001${groups.indexOf(g)}\u0002`)});
+  fx=fx.replace(/\u0001(\d+)\u0002/g,(_,i)=>`<span style="color:${groups[i].col};font-weight:700">${esc(groups[i].key)}</span>`);
+  const other=[];
+  for(const g of groups){for(const[s,rr,cc]of g.cs){if(s===cur){const t=document.querySelector(`#wrap td[data-r="${rr}"][data-c="${cc}"]`);if(t){t.classList.add("hl");t.style.setProperty("--h",g.col)}}}if(g.cs[0][0]!==cur)other.push(g)}
+  const items=groups.map(g=>{const s=g.cs[0][0],where=s!==cur?` (onglet ${esc(SH[s].name)})`:"";
+    if(g.cs.length===1){const[ss,rr,cc]=g.cs[0],ee=SH[ss].cells.get(rr+","+cc);return`<li><span class="rf" style="background:${g.col}">${esc(g.key.replace(/^.*!/,""))}</span>${where} ${esc(label(ss,rr,cc))} : <b>${esc(fmt(val(ss,rr,cc),ee?sty(ee.s).nf:""))}</b></li>`}
+    const vs=g.cs.map(x=>val(...x)).filter(v=>typeof v==="number"&&v!==0);return`<li><span class="rf" style="background:${g.col}">${esc(g.key)}</span>${where} : ${g.cs.length} cases entourées, dont ${vs.length} avec une valeur${vs.length&&vs.length<=40?` (${vs.map(v=>gen(v)).join(" + ")})`:""}</li>`}).join("");
+  const words=f.startsWith("SUMIFS(")?"Somme des heures des lignes dont le brut n'est pas à 0 (les jours non payés ne comptent pas).":f.startsWith("SUM(")?"Somme des cases entourées.":/^IF\(/.test(f)?"Si la première case vaut 0, le résultat est 0 ; sinon le calcul indiqué.":f.startsWith("TRUNC(")?"Taux × majoration, tronqué au centime.":"";
+  $("pc").innerHTML=`<div class="lb">${esc(label(cur,r,c))} = <span class="v">${esc(fmt(res.v,o.nf))}</span></div>${words?`<div>${words}</div>`:""}<div class="fx">${fx}</div><ul>${items}</ul>`;$("pan").style.display="block"}
+})();
+</script></body></html>
